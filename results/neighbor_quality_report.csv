@@ -1,0 +1,2 @@
+neighbor,rows_present,coverage_pct,missing_pct,isolated_gaps,medium_gaps,long_gaps,corrected_temp_coverage,corrected_humidity_coverage,corrected_heatindex_coverage,avg_corrected_coverage,date_start,date_end
+255,10206,61.24,38.76,2223,1308,26,61.24,61.24,,61.24,2026-04-07 11:55:00,2026-06-01 14:20:00
