@@ -13,6 +13,26 @@ confidence. Built during an internship at **ANNAM AI**, in two forms that live i
 > `infrastructure/`, `terraform/` and `Docs/`, clearly labelled as superseded — see
 > [Legacy material](#legacy-material).
 
+## Contents
+
+- [1. Problem statement](#1-problem-statement)
+- [2. How reconstruction works](#2-how-reconstruction-works)
+- [3. Validation and auditability](#3-validation-and-auditability)
+- [Results on the sample data](#results-on-the-sample-data)
+  - [What was missing and how it was handled](#what-was-missing-and-how-it-was-handled)
+  - [Model tournament (cross-validated MAE, lower is better)](#model-tournament-cross-validated-mae-lower-is-better)
+  - [Accuracy on hidden gaps (synthetic-gap evaluation)](#accuracy-on-hidden-gaps-synthetic-gap-evaluation)
+  - [Example: a long gap rebuilt from a neighbouring sensor](#example-a-long-gap-rebuilt-from-a-neighbouring-sensor)
+- [4. Evolution of the project](#4-evolution-of-the-project)
+- [5. AWS production architecture](#5-aws-production-architecture)
+- [6. Repository structure](#6-repository-structure)
+- [7. Local setup (development pipeline)](#7-local-setup-development-pipeline)
+- [8. AWS production setup](#8-aws-production-setup)
+- [9. Testing](#9-testing)
+- [10. Limitations](#10-limitations)
+- [11. Future improvements](#11-future-improvements)
+- [Legacy material](#legacy-material)
+
 ---
 
 ## 1. Problem statement
