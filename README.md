@@ -88,6 +88,86 @@ unresolved rows; it is never the sensor table.)
   defined but not wired to any code). Its safeguards are clipping, continuity correction, the
   provenance columns, and the offline evaluation done with the development pipeline.
 
+## Results on the sample data
+
+All numbers in this section come from one run of the **development pipeline** on the sample data
+(`python run_pipeline.py --config config/config_sample.yaml`): target sensor **216**, neighbour
+sensor **255**, 2026-04-04 to 2026-06-01, 5-minute grid. The raw reports are saved in
+[`results/`](results/). They show how the method behaves on one sensor; they are **not**
+live production performance and not an average over all 183 sensors. A re-run can differ slightly in
+the last decimal place (library versions, model randomness).
+
+### What was missing and how it was handled
+
+Of 16,666 slots on the 5-minute grid, 10,260 were observed and **6,406 (38.4 %) were missing**, in
+3,920 separate gaps (largest gap: 12 slots = 1 hour). **6,377 (99.5 %) were filled and labelled;
+29 were left unresolved on purpose** and not written.
+
+| Gap type | Size | Gaps | Slots | Method | Confidence |
+|---|---|---|---|---|---|
+| Isolated | 1 slot (5 min) | 2,389 | 2,389 | Time interpolation | High |
+| Medium | 2–5 slots (10–25 min) | 1,494 | 3,747 | Machine learning | Medium |
+| Long | > 5 slots | 37 | 270 → 241 filled | Neighbouring sensor | Low |
+| Not enough information | any | – | 29 | Left empty | unknown |
+
+![How the missing slots were handled](results/figures/slots_by_method.png)
+
+### Model tournament (cross-validated MAE, lower is better)
+
+Four candidates per variable (XGBoost, LightGBM, Random Forest, KNN), compared with time-ordered
+cross-validation (`TimeSeriesSplit`, 5 splits) so a model is never tested on data older than what it
+trained on. In this run **Random Forest had the lowest MAE for all six variables**; XGBoost was close
+behind and KNN was clearly the weakest.
+
+| Variable | Random Forest | XGBoost | LightGBM | KNN |
+|---|---|---|---|---|
+| CurrentTemperature | **0.279** | 0.299 | 0.362 | 1.193 |
+| CorrectedTemp | **0.367** | 0.387 | 0.427 | 1.136 |
+| CurrentHumidity | **0.745** | 0.785 | 0.874 | 1.720 |
+| CorrectedHumidity | **0.731** | 0.768 | 0.839 | 1.648 |
+| AtmPressure | **0.232** | 0.243 | 0.377 | 1.188 |
+| WindSpeed | **5.199** | 5.290 | 5.260 | 5.301 |
+
+![Model tournament](results/figures/model_comparison_mae.png)
+
+The production job does not repeat this tournament; it uses one fixed model per variable
+(`PRODUCTION_MODEL_MAP` in `aws/production/config.py`: temperature → XGBoost, humidity and pressure →
+LightGBM, wind speed → Random Forest). In this sample run the tournament winners are not the same as that map
+(the gaps between the top models are small).
+
+### Accuracy on hidden gaps (synthetic-gap evaluation)
+
+The pipeline trains each variable's selected model on the first 80 % of the timeline, hides up to
+150 randomly placed artificial gaps of each size (1, 2, 3 and 5 slots; seed 42) in the held-out last 20 %,
+predicts them and compares with the true values. This scores the **machine-learning model** at every
+gap size, including size 1, which the full pipeline would fill by interpolation. The number of hidden
+readings scored per gap size is in the `n_samples` column of
+[`evaluation_report.csv`](results/evaluation_report.csv) (98 to 481 depending on gap size).
+
+| Variable | MAE (gap 1 → 5 slots) | RMSE (gap 1 → 5) | R² (range) |
+|---|---|---|---|
+| CurrentTemperature (°C) | 0.16 → 0.37 | 0.23 → 0.57 | 0.992 – 0.999 |
+| CorrectedTemp (°C) | 0.28 → 0.37 | 0.43 → 0.53 | 0.989 – 0.993 |
+| CurrentHumidity | 0.65 → 1.29 | 0.89 → 1.84 | 0.990 – 0.997 |
+| CorrectedHumidity | 0.55 → 1.25 | 0.74 → 1.84 | 0.990 – 0.998 |
+| AtmPressure | 0.09 → 0.18 | 0.22 → 0.38 | 0.983 – 0.992 |
+| WindSpeed | 5.4 → 5.2 | 7.1 → 6.7 | −0.10 – −0.08 |
+
+![Temperature error by gap size](results/figures/temperature_mae_by_gap_size.png)
+
+**Temperature, humidity and pressure are reconstructed well (R² above 0.98). Wind speed is not:**
+its R² is below zero, meaning the model does no better than predicting the average, so wind speed
+cannot be predicted reliably from the other variables, and its reconstructed values should not be trusted.
+The evaluation only covers gaps up to 25 minutes; it does not score the neighbour-based method
+for long gaps, which is why those rows carry a Low confidence label.
+
+### Example: a long gap rebuilt from a neighbouring sensor
+
+A 12-slot (1-hour) gap on 2026-04-10, 04:00–04:55, filled from sensor 255 and anchored to the
+target's own readings either side. It is labelled `neighbor` with `Low` confidence.
+
+![Neighbour reconstruction example](results/figures/neighbour_gap_example.png)
+
 ## 4. Evolution of the project
 
 ```
@@ -173,6 +253,7 @@ iot-gap-filling-pipeline/
 ├── src/                        development pipeline (gap_analysis, interpolation, model_selection,
 │                               neighbor_reconstruction, validation, main)
 ├── sample_data/                two real sensor exports (216 = target, 255 = neighbour)
+├── results/                    result reports (CSV) and figures from the sample run
 ├── tests/                      pytest suite (pipeline + AWS layers, AWS mocked with moto)
 ├── aws/
 │   ├── production/             ★ current production implementation
