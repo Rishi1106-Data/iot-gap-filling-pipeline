@@ -31,6 +31,9 @@ reports/
 *.log
 *.zip
 
+# Tableau temporary/recovery files
+*.twbr
+
 # OS / editor
 .DS_Store
 .idea/

@@ -26,6 +26,7 @@ Account-specific configuration has been removed from this public version.
   - [Model tournament (cross-validated MAE, lower is better)](#model-tournament-cross-validated-mae-lower-is-better)
   - [Accuracy on hidden gaps (synthetic-gap evaluation)](#accuracy-on-hidden-gaps-synthetic-gap-evaluation)
   - [Example: a long gap rebuilt from a neighbouring sensor](#example-a-long-gap-rebuilt-from-a-neighbouring-sensor)
+- [Interactive dashboard](#interactive-dashboard)
 - [4. Evolution of the project](#4-evolution-of-the-project)
 - [5. AWS production architecture](#5-aws-production-architecture)
 - [6. Repository structure](#6-repository-structure)
@@ -191,6 +192,31 @@ target's own readings either side. It is labelled `neighbor` with `Low` confiden
 
 ![Neighbour reconstruction example](results/figures/neighbour_gap_example.png)
 
+## Interactive dashboard
+
+**[Open the dashboard on Tableau Public](https://public.tableau.com/app/profile/rishiraj.karn/viz/IoTWeather-SensorGap-FillingDashboard/1_SensorNetworkOverview)**
+
+A four-page Tableau dashboard built from development-pipeline runs on **8 sensors**
+(201, 203, 204, 205, 206, 216, 255, 256; April to early June 2026, 5-minute grid).
+These are not live production figures and not the full 183-sensor fleet.
+
+| Page | What it shows |
+|---|---|
+| 1. Sensor Network Overview | % of slots missing per sensor, the fill-method mix per sensor, and a sensor × day heatmap of missing slots |
+| 2. What Was Missing | Gap-length distribution and an hour × weekday heatmap of missing slots, for one sensor or all |
+| 3. Reconstruction Explorer | Any of 7 variables over time for one sensor, with every reading coloured by how it was filled |
+| 4. Model Performance | MAE by gap size, R² per variable and the model tournament (sensor 216 only) |
+
+Colours are the same on every page: grey = original reading, blue = interpolation,
+orange = ML model, purple = neighbour sensor, red = unresolved.
+
+![Dashboard page 1: Sensor Network Overview](dashboard/dashboard_overview.png)
+
+The workbook (`dashboard/IoT_Gap_Filling_Dashboard.twbx`) and its data are in
+[`dashboard/`](dashboard/). The sensor 216 figures there come from an earlier run than the
+results section above, so a few counts differ slightly (for example, 23 unresolved slots
+there and 29 here).
+
 ## 4. Evolution of the project
 
 ```
@@ -277,6 +303,7 @@ iot-gap-filling-pipeline/
 │                               neighbor_reconstruction, validation, main)
 ├── sample_data/                two real sensor exports (216 = target, 255 = neighbour)
 ├── results/                    result reports (CSV) and figures from the sample run
+├── dashboard/                  Tableau workbook, its data (8 sensors) and the script that builds the data
 ├── tests/                      pytest suite (pipeline + AWS layers, AWS mocked with moto)
 ├── aws/
 │   ├── production/             ★ current production implementation
