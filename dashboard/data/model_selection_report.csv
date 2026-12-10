@@ -1,0 +1,7 @@
+variable,XGBoost_MAE,LightGBM_MAE,RandomForest_MAE,KNN_MAE,best_model
+CurrentTemperature,0.299,0.3621,0.2786,1.1925,RandomForest
+CorrectedTemp,0.3868,0.4272,0.3667,1.1356,RandomForest
+CurrentHumidity,0.7849,0.8736,0.7452,1.72,RandomForest
+CorrectedHumidity,0.7682,0.8386,0.7312,1.6479,RandomForest
+AtmPressure,0.2433,0.3771,0.2323,1.1882,RandomForest
+WindSpeed,5.2901,5.2597,5.1991,5.3008,RandomForest
