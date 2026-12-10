@@ -9,6 +9,9 @@ confidence. Built during an internship at **ANNAM AI**, in two forms that live i
 | **A. Development / research pipeline** | `src/`, `run_pipeline.py`, `config/` | CSV in → CSV out. Model tournament, synthetic-gap accuracy evaluation, full audit reports. |
 | **B. AWS production implementation** | `aws/production/` | Scheduled batch job: reads sensors from **DynamoDB**, reconstructs gaps, writes the filled rows back to DynamoDB. Docker + ECS Fargate + EventBridge Scheduler + Terraform. |
 
+**Status:** Part B was deployed in production on ANNAM AI's AWS account during the internship.
+Account-specific configuration has been removed from this public version.
+
 > Earlier-generation AWS material (S3 CSV + Step Functions design) is retained under `aws/`,
 > `infrastructure/`, `terraform/` and `Docs/`, clearly labelled as superseded — see
 > [Legacy material](#legacy-material).
@@ -377,7 +380,10 @@ Nothing in the tests touches a real AWS account. The suite takes a few minutes (
 - Terraform looks up an existing S3 bucket even though S3 is only used for the optional debug dump.
 - Table names for some stations in `config.py` are marked `# CONFIRM` and must be verified.
 - Gap thresholds (1 / 5 slots) are hard-coded in the production path; reference variable differs between the two pipelines.
-- The Dockerfile and Terraform were reviewed but not built/applied as part of preparing this repository (no AWS deployment was performed).
+- The production job was deployed in ANNAM AI's own AWS account, not a personal one. This public copy uses
+  placeholders for company-specific values (subnet and security-group IDs, and some table names marked
+  `# CONFIRM`), so it will not deploy as-is to another account. The Dockerfile and Terraform in this copy
+  were not re-applied after preparing it for publication.
 
 ## 11. Future improvements
 
