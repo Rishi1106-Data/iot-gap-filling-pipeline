@@ -4,7 +4,7 @@ Tableau-ready data for a dashboard of the gap-filling results across 8 weather s
 
 - **Live dashboard:** [Tableau Public](https://public.tableau.com/app/profile/rishiraj.karn/viz/IoTWeather-SensorGap-FillingDashboard/1_SensorNetworkOverview)
 - **Workbook:** `IoT_Gap_Filling_Dashboard.twbx` (Tableau packaged workbook, data included as extracts; opens in Tableau Desktop or Tableau Public)
-- **Screenshot:** `dashboard_overview.png` (page 1)
+- **Screenshots:** `dashboard_overview.png`, `dashboard_what_was_missing.png`, `dashboard_reconstruction_explorer.png`, `dashboard_model_performance.png` (pages 1–4)
 - **Controls:** *Select Sensor* (pages 2 and 3, including "All sensors") and *Select Variable* (page 3)
 
 > **Scope:** outputs of the **development pipeline**, run on 8 sensors in June 2026

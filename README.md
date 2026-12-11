@@ -210,7 +210,25 @@ These are not live production figures and not the full 183-sensor fleet.
 Colours are the same on every page: grey = original reading, blue = interpolation,
 orange = ML model, purple = neighbour sensor, red = unresolved.
 
+### Page 1: Sensor Network Overview
+
 ![Dashboard page 1: Sensor Network Overview](dashboard/dashboard_overview.png)
+
+### Page 2: What Was Missing
+
+Shown for sensor 216; the *Select Sensor* dropdown switches to any sensor or to all 8.
+
+![Dashboard page 2: What Was Missing](dashboard/dashboard_what_was_missing.png)
+
+### Page 3: Reconstruction Explorer
+
+Current temperature for sensor 216; the dropdowns switch the variable and the sensor.
+
+![Dashboard page 3: Reconstruction Explorer](dashboard/dashboard_reconstruction_explorer.png)
+
+### Page 4: Model Performance
+
+![Dashboard page 4: Model Performance](dashboard/dashboard_model_performance.png)
 
 The workbook (`dashboard/IoT_Gap_Filling_Dashboard.twbx`) and its data are in
 [`dashboard/`](dashboard/). The sensor 216 figures there come from an earlier run than the
